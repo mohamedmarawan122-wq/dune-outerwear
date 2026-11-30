@@ -92,7 +92,7 @@ body.demo .pr{display:none!important}
  #card{left:14px;right:14px;top:auto;bottom:62px;transform:none;width:auto;padding:16px 16px 14px}
  h1{font-size:46px;margin:10px 0 4px}
  .desc,table{display:none}.swatches{margin-bottom:12px}
- #hint{left:16px;bottom:18px}#count{bottom:22px}
+ #hint{left:16px;bottom:18px}#count{display:none}.line{margin-bottom:16px}
  #sheet .in{grid-template-columns:1fr}#sheet .l{border:0;padding:70px 20px 10px}#sheet .r{padding:10px 20px 40px}
  .row{grid-template-columns:60px 1fr auto;gap:12px}.row .th{width:60px;height:60px}.row .lp{grid-column:2/4;text-align:left}
  #close{right:16px;top:14px}
@@ -206,11 +206,11 @@ function drawBag(){
  const p=$('pane'),go_=$('go'),bk=$('bk');bk.style.display=step>1&&step<4?'block':'none';
  $('tot').style.display=step<4?'block':'none';
  $('tot').innerHTML=`<div><span>Subtotal</span><span>${fmt(sub())}</span></div><div><span>Shipping</span><span>${ship()?fmt(ship()):'Free'}</span></div><div class="g"><span>Total</span><span>${fmt(sub()+ship())}</span></div>`;
- if(step===1){p.innerHTML='<h3>Review</h3><p style="font-size:11px;line-height:1.8;color:#a8a399">Free delivery over 5,000 EGP. Cairo and Giza in 2 days, other cities 3 to 5 days. Free exchange within 14 days.</p>';go_.textContent='Checkout';go_.disabled=!bag.length}
- if(step===2){p.innerHTML=`<h3>Delivery</h3><label class="f" id="f1"><span>Full name</span><input id="i1" value="${info.name}" autocomplete="name"></label><label class="f" id="f2"><span>Phone</span><input id="i2" value="${info.phone}" inputmode="tel" autocomplete="tel"></label><label class="f" id="f3"><span>Address</span><input id="i3" value="${info.addr}"></label><label class="f" id="f4"><span>City</span><input id="i4" value="${info.city}"></label>`;go_.textContent='Continue to payment';go_.disabled=false}
- if(step===3){p.innerHTML=`<h3>Payment</h3><div class="pay"><button data-p="cod" class="${pay==='cod'?'on':''}">Cash on delivery<em>Pay when it arrives</em></button><button data-p="card" class="${pay==='card'?'on':''}">Card<em>Demo only, no real charge</em></button><button data-p="wallet" class="${pay==='wallet'?'on':''}">Mobile wallet<em>Demo only</em></button></div>`;
+ if(step===1){p.innerHTML='<h3>Review</h3><p style="font-size:11px;line-height:1.8;color:#a8a399">DEMO STORE. This is a concept shop. Nothing here is real: no order is sent, no payment is taken, and the prices are made up. Do not enter real personal details.</p>';go_.textContent='Checkout';go_.disabled=!bag.length}
+ if(step===2){p.innerHTML=`<h3>Delivery</h3><p style="font-size:10px;letter-spacing:.14em;color:#e0b44c;text-transform:uppercase;margin:0 0 6px">Demo store. Use made-up details only. Nothing is saved or sent.</p><label class="f" id="f1"><span>Full name</span><input id="i1" value="${info.name}" autocomplete="name"></label><label class="f" id="f2"><span>Phone</span><input id="i2" value="${info.phone}" inputmode="tel" autocomplete="tel"></label><label class="f" id="f3"><span>Address</span><input id="i3" value="${info.addr}"></label><label class="f" id="f4"><span>City</span><input id="i4" value="${info.city}"></label>`;go_.textContent='Continue to payment';go_.disabled=false}
+ if(step===3){p.innerHTML=`<h3>Payment</h3><div class="pay"><button data-p="cod" class="${pay==='cod'?'on':''}">Cash on delivery (demo)<em>Demo only, nothing is charged</em></button><button data-p="card" class="${pay==='card'?'on':''}">Card<em>Demo only, no real charge</em></button><button data-p="wallet" class="${pay==='wallet'?'on':''}">Mobile wallet<em>Demo only</em></button></div>`;
   p.querySelectorAll('.pay button').forEach(x=>x.onclick=()=>{pay=x.dataset.p;drawBag()});go_.textContent='Place order';go_.disabled=false}
- if(step===4){p.innerHTML=`<div class="ok"><div class="big">Order<br>placed</div><p>Order ${orderNo}<br>Thank you ${info.name.split(' ')[0]||''}. We will call ${info.phone||'you'} to confirm delivery to ${info.city||'your city'}.<br><br>This is a demo store. No order was sent and nothing was charged.</p></div>`;go_.textContent='Back to the rail';go_.disabled=false}
+ if(step===4){p.innerHTML=`<div class="ok"><div class="big">Order<br>placed</div><p>Order ${orderNo}<br>This is a demo store. No order was sent, nothing was charged, and nothing will be delivered.</p></div>`;go_.textContent='Back to the rail';go_.disabled=false}
 }
 $('go').onclick=()=>{
  if(step===1){if(!bag.length)return;step=2}
