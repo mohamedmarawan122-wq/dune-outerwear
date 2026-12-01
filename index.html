@@ -242,7 +242,7 @@ vec3 L=normalize(uLight);vec3 V=normalize(vV);
 float dif=max(dot(N,L),0.0);
 vec3 H=normalize(L+V);float sp=pow(max(dot(N,H),0.0),26.0);
 float rim=pow(1.0-abs(dot(N,V)),2.6);
-vec3 col=alb*(.44+.72*dif)+sp*.20*min(alb*3.0,vec3(1.0))+rim*.2*vec3(.85,.78,.66);
+vec3 col=alb*(.5+.72*dif)+sp*.20*min(alb*3.0,vec3(1.0))+rim*.2*vec3(.85,.78,.66);
 if(!gl_FrontFacing)col*=.72;
 gl_FragColor=vec4(col,smoothstep(.30,.62,m));}`});
 const grp=new THREE.Group();scene.add(grp);
@@ -279,14 +279,13 @@ function loop(now){
  grp.position.x=k.x;grp.position.y=k.y;grp.scale.setScalar(k.s);
  cam.position.z=k.cz;
  const inBuy=ss(.55,.7,sm);
- if(sm>.55&&rotFreeze===null)rotFreeze=t*.05+sm*2.4;
- const live=t*.05+sm*2.4;
- let rot=inBuy>0?(Math.round((rotFreeze??live)/(Math.PI*2))*Math.PI*2+.1)*inBuy+live*(1-inBuy):live;
- grp.rotation.y=rot+mx*.07;
+ const sway=-.42+sm*.84+Math.sin(t*.25)*.07+mx*.07;
+ let rot=sway*(1-inBuy)+.12*inBuy;
+ grp.rotation.y=rot;
  grp.rotation.x=.04+Math.sin(t*.3)*.02+my*.04;
  uni.uAmp.value=.06*(1-inBuy*.55);
- uni.uLight.value.set(Math.cos(t*.22)*.9,.62,Math.sin(t*.22)*.9+.75).normalize();
- sh.position.x=k.x;sh.material.uniforms.uOp.value=.4*(1-Math.abs(Math.sin(rot))*.35);
+ uni.uLight.value.set(Math.cos(t*.18)*.55,.68,.85+Math.sin(t*.18)*.22).normalize();
+ sh.position.x=k.x;sh.material.uniforms.uOp.value=.42;
  pts.rotation.y=t*.02;pts.position.y=Math.sin(t*.2)*.06;
  renderer.render(scene,cam);
  // fps
