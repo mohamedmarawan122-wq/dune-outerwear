@@ -236,19 +236,22 @@ uniform sampler2D uMap,uMask,uNorm;uniform vec3 uTint,uLight,uBG;uniform float u
 void main(){float m=texture2D(uMask,vUv).r;m*=smoothstep(.13,.185,vUv.y);if(m<.03)discard;
 vec3 base=texture2D(uMap,vUv).rgb;
 float lum=dot(base,vec3(.299,.587,.114));
+float lum2=pow(max(lum,0.0),.55);
+lum2=lum2*(.80+.20*lum2)/(lum2+.55);
 vec3 albM=uTint*pow(max(lum,.15),.72)*1.48;
-vec3 albD=uTint*(.52+1.3*lum);
+vec3 albD=uTint*(.30+2.1*lum2);
 float tl=dot(uTint,vec3(.299,.587,.114));
-vec3 alb=mix(albD,albM,smoothstep(.10,.5,tl));
-float ds=mix(.85,.22,smoothstep(.12,.55,tl));
+float dk=1.0-smoothstep(.12,.55,tl);
+vec3 alb=mix(albM,albD,dk);
+float ds=mix(.22,1.05,dk);
 vec3 N=normalize(texture2D(uNorm,vUv).rgb*2.0-1.0);
 N=normalize(mix(normalize(vN),N,.75));
 vec3 L=normalize(uLight);vec3 V=normalize(vV);
 float dif=max(dot(N,L),0.0);
 vec3 H=normalize(L+V);float sp=pow(max(dot(N,H),0.0),26.0);
 float rim=pow(1.0-abs(dot(N,V)),2.6);
-vec3 col=alb*(.42+.78*dif)+sp*.18*min(alb*3.0,vec3(1.0))+rim*.16*vec3(.9,.85,.75);
-col=max(col+(lum-.45)*ds,0.0);
+vec3 col=alb*(.42+.78*dif)+sp*mix(.18,.30,dk)*min(alb*3.0,vec3(1.0))*vec3(.92,.95,1.0)+rim*mix(.16,.48,dk)*vec3(.9,.85,.75);
+col=max(col+(lum2-.36)*ds,0.0);
 if(!gl_FrontFacing)col*=.72;
 col=mix(col,uBG,uFade);
 float a=smoothstep(.12,.5,m)*uAlpha;
@@ -299,9 +302,9 @@ for(let i=0;i<8;i++){
 }
 /* dust */
 const pn=700,pp=new Float32Array(pn*3);
-for(let i=0;i<pn;i++){pp[i*3]=(Math.random()-.5)*9;pp[i*3+1]=(Math.random()-.5)*5.4;pp[i*3+2]=(Math.random()-.5)*4-1;}
+for(let i=0;i<pn;i++){pp[i*3]=(Math.random()-.5)*9;pp[i*3+1]=(Math.random()-.5)*5.4;pp[i*3+2]=-0.15-Math.random()*2.85;}
 const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pp,3));
-const pts=new THREE.Points(pg,new THREE.PointsMaterial({color:0x8a8272,size:.016,transparent:true,opacity:.4,sizeAttenuation:true}));
+const pts=new THREE.Points(pg,new THREE.PointsMaterial({color:0x8a8272,size:.014,transparent:true,opacity:.3,sizeAttenuation:true}));
 scene.add(pts);
 /* blur pipeline */
 let rt=new THREE.WebGLRenderTarget(innerWidth*Math.min(devicePixelRatio,2),innerHeight*Math.min(devicePixelRatio,2),{samples:4});
