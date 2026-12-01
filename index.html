@@ -48,8 +48,8 @@ section{position:relative;min-height:100vh}
 #craft .ph{display:flex;gap:18px;margin-top:8vh}
 #craft .ph figure{width:min(300px,40vw);overflow:hidden;border:1px solid var(--line);opacity:0;transform:translateY(40px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
 #craft .ph figure.on{opacity:1;transform:none}
-#craft .ph img{width:100%;height:200px;object-fit:cover;display:block;transform:scale(1.12);transition:transform 1.4s var(--ease)}
-#craft .ph figure.on img{transform:scale(1)}
+#craft .ph .dcut{width:100%;height:200px;background-size:cover;display:block;transform:scale(1.12);transition:transform 1.4s var(--ease)}
+#craft .ph figure.on .dcut{transform:scale(1)}
 #craft .ph figcaption{font-size:9px;letter-spacing:.2em;color:var(--mute);text-transform:uppercase;padding:10px 12px;background:var(--panel)}
 /* buy */
 #buy{display:grid;grid-template-columns:1fr minmax(340px,420px);gap:3vw;align-items:center;padding:12vh 4vw}
@@ -161,8 +161,8 @@ body.demo .pr{display:none!important}
   <div class="chip"><b><i></i>Brushed lining</b><span>Fine hollow-fibre fill over a brushed tricot. Warm without bulk.</span></div>
  </div>
  <div class="ph">
-  <figure><img src="detail_hood.jpg" alt="Hood detail"><figcaption>01 / Storm hood, high collar</figcaption></figure>
-  <figure><img src="detail_pocket.jpg" alt="Pocket detail"><figcaption>02 / Kangaroo pocket, bartacked</figcaption></figure>
+  <figure><div class="dcut" style="background-position:50% 12%"></div><figcaption>01 / Storm hood, high collar</figcaption></figure>
+  <figure><div class="dcut" style="background-position:50% 72%"></div><figcaption>02 / Kangaroo pocket, bartacked</figcaption></figure>
  </div>
 </section>
 <section id="buy">
@@ -215,8 +215,11 @@ holder.appendChild(renderer.domElement);
 const scene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(34,innerWidth/innerHeight,.1,50);cam.position.set(0,0,4.6);
 const tl=new THREE.TextureLoader();
+async function loadB64(parts){const txts=await Promise.all(parts.map(u=>fetch(u).then(r=>r.text())));const b64=txts.join('');const bin=atob(b64);const u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);return URL.createObjectURL(new Blob([u8],{type:'image/jpeg'}))}
 const load=u=>new Promise(r=>tl.load(u,r));
-const [cT,mT,nT]=await Promise.all([load('anorak_color.jpg'),load('anorak_mask.jpg'),load('anorak_normal.jpg')]);
+const [cU,mU,nU]=await Promise.all([loadB64(['ac1.txt','ac2.txt']),loadB64(['am1.txt']),loadB64(['an1.txt'])]);
+document.querySelectorAll('.dcut').forEach(d=>d.style.backgroundImage=`url(${cU})`);
+const [cT,mT,nT]=await Promise.all([load(cU),load(mU),load(nU)]);
 [cT,mT,nT].forEach(t=>{t.colorSpace=THREE.SRGBColorSpace;});mT.colorSpace=THREE.NoColorSpace;nT.colorSpace=THREE.NoColorSpace;
 const uni={uTime:{value:0},uAmp:{value:.06},uTint:{value:new THREE.Color(COLORS[0].c)},uTintMix:{value:1},uLight:{value:new THREE.Vector3(.5,.6,.7)},uMap:{value:cT},uMask:{value:mT},uNorm:{value:nT}};
 const mat=new THREE.ShaderMaterial({uniforms:uni,transparent:true,side:THREE.DoubleSide,
